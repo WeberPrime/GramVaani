@@ -1,0 +1,3223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gram Vaani - Village Engagement Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #3b82f6;
+            --accent: #ef4444;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --grass: #84cc16;
+            --earth: #a16207;
+            --celebrate: #ec4899;
+        }
+
+        * {
+            margin: 0; 
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: #334155;
+            line-height: 1.6;
+            background-image: url('https://images.unsplash.com/photo-1605000797499-95a51c5269ae?q=80&w=1470&auto=format&fit=crop');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            background-blend-mode: overlay;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Header Styles */
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo i {
+            font-size: 1.3rem;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .auth-btn {
+            background-color: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .auth-btn:hover {
+            background-color: rgba(255,255,255,0.3);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        nav {
+            width: 100%;
+            transition: all 0.3s ease;
+            max-height: 0;
+            overflow: hidden;
+        }
+
+        nav.active {
+            max-height: 500px;
+        }
+
+        nav ul {
+            display: flex;
+            flex-direction: column;
+            list-style: none;
+            gap: 0.5rem;
+        }
+
+        nav ul li {
+            margin: 0;
+        }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.5rem 0;
+        }
+
+        nav ul li a:hover {
+            color: #bfdbfe;
+        }
+
+        nav ul li a i {
+            font-size: 0.9rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .location-selector {
+            width: 100%;
+        }
+
+        .location-selector select {
+            width: 100%;
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: none;
+            background-color: var(--light);
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        /* Main Content Styles */
+        .container {
+            max-width: 1200px;
+            margin: 1rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        /* Glassmorphism Panel Style */
+        .panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Notification Panel */
+        .notification-panel h3 {
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--dark);
+            font-size: 1.2rem;
+        }
+
+        .badge {
+            background-color: var(--accent);
+            color: white;
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .notification-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .notification {
+            display: flex;
+            gap: 1rem;
+            padding: 0.8rem;
+            border-radius: 8px;
+            background-color: white;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .notification:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .notification.urgent {
+            border-left: 4px solid var(--accent);
+        }
+
+        .notification .icon {
+            font-size: 1.3rem;
+            color: var(--primary);
+            min-width: 24px;
+        }
+
+        .notification .content {
+            flex: 1;
+        }
+
+        .notification small {
+            color: #64748b;
+            font-size: 0.8rem;
+        }
+
+        /* Village Map */
+        .village-map {
+            height: 250px;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border: 2px solid white;
+        }
+
+        .map-legend {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.8rem;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        /* Road Block Info */
+        .roadblock-info {
+            background-color: #fee2e2;
+            border-left: 4px solid var(--accent);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+
+        .roadblock-info h4 {
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        /* Local Media Gallery */
+        .media-gallery {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.2rem;
+            margin-top: 1.2rem;
+        }
+
+        .media-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .media-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .media-image {
+            height: 180px;
+            overflow: hidden;
+        }
+
+        .media-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .media-card:hover .media-image img {
+            transform: scale(1.05);
+        }
+
+        .media-content {
+            padding: 1rem;
+        }
+
+        .media-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            font-size: 1rem;
+        }
+
+        .media-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+        }
+
+        .media-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .media-description {
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            color: #475569;
+        }
+
+        .media-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .verify-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .verify-btn {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            white-space: nowrap;
+        }
+
+        .verify-btn.approve {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .verify-btn.dispute {
+            background-color: #f8fafc;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .verify-count {
+            font-size: 0.8rem;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .celebrate-tag {
+            background-color: var(--celebrate);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+        }
+         /* New styles for logout button */
+         .logout-btn-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+            display: none;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 0.8rem 1.5rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .logout-btn:hover {
+            background-color: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        /* Show logout button when scrolled to bottom */
+        body.scrolled-to-bottom .logout-btn-container {
+            display: block;
+        }
+
+        /* Add Media Form */
+        .add-media-form {
+            margin-top: 1.5rem;
+            background: white;
+            padding: 1.2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.7rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: white;
+            width: 100%;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 1rem;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background-color: #f8fafc;
+        }
+
+        .upload-area i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .submit-btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* Legislation Card */
+        .legislation-card h4 {
+            color: var(--dark);
+            margin: 0.5rem 0;
+            font-size: 1rem;
+        }
+
+        .legislation-header {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            width: fit-content;
+        }
+
+        .status.pending {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .status.approved {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .plain-language {
+            background-color: #eff6ff;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border-left: 3px solid var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .details-toggle {
+            color: var(--primary);
+            cursor: pointer;
+            margin: 0.5rem 0;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.9rem;
+        }
+
+        .impact-visualization {
+            margin: 1.2rem 0;
+        }
+
+        .impact-meters {
+            margin-top: 1rem;
+        }
+
+        .impact-meter {
+            margin-bottom: 1rem;
+        }
+
+        .impact-meter label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .meter {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin: 0.5rem 0;
+            overflow: hidden;
+        }
+
+        .meter span {
+            display: block;
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+        }
+
+        button {
+            padding: 0.7rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .support-btn {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .oppose-btn {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .question-btn {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .sarpanch-qoutes {
+  position: absolute;
+  top: 50%;
+  left: 40%;
+  right: 10%;
+  transform: translateY(-50%);
+  background-color: #f8fafc;
+  padding: 1.2rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(10, 10, 10, 0);
+  text-align: center;
+}
+
+.sarpanch-qoutes p {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--dark);
+  margin-bottom: 1rem;
+}
+
+.sarpanch-qoutes p strong {
+  font-size: 1.2rem;
+  color: var(--primary);
+}
+        /* Representative Dashboard */
+        .representative-dashboard {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .rep-profile {
+            text-align: center;
+            background: white;
+            padding: 1.2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .rep-profile img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 1rem;
+            border: 3px solid var(--primary);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .response-rate {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .rating {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--success);
+        }
+
+        .feedback-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .feedback-form select, 
+        .feedback-form textarea {
+            padding: 0.8rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: white;
+            width: 100%;
+        }
+
+        .feedback-form textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .privacy-options {
+            display: flex;
+            gap: 1rem;
+            margin: 0.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .privacy-options label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .send-btn {
+            background-color: var(--primary);
+            color: white;
+            width: 100%;
+            padding: 0.8rem;
+        }
+
+        .public-responses {
+            margin-top: 1.5rem;
+        }
+
+        .response {
+            background-color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            font-size: 0.9rem;
+        }
+
+        .response .question {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .response .answer {
+            padding-left: 1rem;
+            border-left: 2px solid var(--primary);
+            margin: 0.5rem 0;
+            color: #475569;
+        }
+
+        /* Community Poll */
+        .poll-options {
+            margin: 1.2rem 0;
+        }
+
+        .poll-option {
+            margin-bottom: 1rem;
+        }
+
+        .option-text {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .vote-meter {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0.5rem 0;
+        }
+
+        .meter-fill {
+            height: 10px;
+            background: var(--primary);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            flex-grow: 1;
+        }
+
+        .percentage {
+            font-weight: bold;
+            min-width: 40px;
+            font-size: 0.9rem;
+        }
+
+        .vote-btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 0.5rem;
+            font-size: 0.8rem;
+            width: 100%;
+        }
+
+        .demographic-breakdown {
+            margin-top: 1.5rem;
+        }
+
+        .breakdown-chart {
+            height: 180px;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: flex;
+            align-items: flex-end;
+            padding: 1rem;
+            gap: 0.5rem;
+        }
+
+        .age-bar {
+            flex: 1;
+            background-color: var(--primary);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            min-width: 30px;
+        }
+
+        .age-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            white-space: nowrap;
+        }
+
+        /* Initiative Tool */
+        .initiative-form > div {
+            display: none;
+        }
+
+        .initiative-form > div:first-child {
+            display: block;
+        }
+
+        .wizard-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            position: relative;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .wizard-steps::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: #e2e8f0;
+            z-index: 1;
+            display: none;
+        }
+
+        .step {
+            position: relative;
+            z-index: 2;
+            background-color: #e2e8f0;
+            color: #64748b;
+            padding: 0.5rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .step.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.8rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: white;
+            width: 100%;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .launch-btn {
+            background-color: var(--success);
+            color: white;
+            width: 100%;
+            padding: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        /* Auth Modal */
+        #auth-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .modal-content span {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 0.8rem;
+            margin: 0.5rem 0 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        /* Sign Up Options Modal */
+        #auth-options {
+            display: none;
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+            width: 200px;
+        }
+
+        .auth-option {
+            padding: 0.8rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .auth-option:hover {
+            background-color: #f1f5f9;
+        }
+
+        .auth-option i {
+            margin-right: 0.5rem;
+        }
+
+        .member-option {
+            color: var(--primary);
+        }
+
+        .panchayat-option {
+            color: var(--success);
+        }
+
+        /* Success Stories */
+        .success-stories {
+            margin-top: 2rem;
+        }
+
+        .story-card {
+            background-color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            font-size: 0.9rem;
+        }
+
+        .story-card h5 {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        .hint {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 0.3rem;
+        }
+
+        /* Engagement Score */
+        .engagement-score {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1rem 0;
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .score-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 70%, #e2e8f0 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Animation for verification */
+        @keyframes celebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .celebrate-animation {
+            animation: celebrate 0.5s ease;
+        }
+
+        /* Confetti effect */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: var(--celebrate);
+            opacity: 0;
+            z-index: 1000;
+            animation: confetti 3s ease-in-out;
+        }
+
+        @keyframes confetti {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Language Toggle Button */
+        .lang-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        /* Settings Button */
+        .settings-btn {
+            position: fixed;
+            bottom: 50px;
+            right: 50px;
+            background-color: var(--dark);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        #village-statistics {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 2rem;
+    }
+
+
+    .statistics-row {
+        display: flex; /* Use flexbox for horizontal layout */
+        justify-content: space-between; /* Space out the statistics evenly */
+        flex-wrap: wrap; /* Allow wrapping on smaller screens */
+    }
+
+    .statistic {
+        background: rgba(255, 255, 255, 0.85);
+        border-radius: 8px;
+        padding: 1rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        flex: 1; /* Allow the statistic boxes to grow */
+        min-width: 100px; /* Set a minimum width for each box */
+        margin: 0.5rem; /* Add some margin between boxes */
+    }
+    .statistics-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+}
+
+
+    .statistic h4 {
+        font-size: 1rem;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .statistic p {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: var(--primary);
+    }
+        /* Settings Menu */
+        #settings-menu {
+            display: none;
+            position: fixed;
+            bottom: 140px;
+            right: 20px;
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+            width: 200px;
+        }
+
+        .settings-option {
+            padding: 0.8rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .settings-option:hover {
+            background-color: #f1f5f9;
+        }
+
+        .settings-option i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Sign In Button */
+        .signin-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        /* Tablet and Desktop Styles */
+        @media (min-width: 768px) {
+            header {
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 1rem 2rem;
+            }
+
+            .header-top {
+                width: auto;
+            }
+
+            .mobile-menu-btn {
+                display: none;
+            }
+
+            nav {
+                max-height: none;
+                width: auto;
+            }
+
+            nav ul {
+                flex-direction: row;
+                gap: 1.5rem;
+            }
+
+            .location-selector {
+                width: auto;
+                margin-left: auto;
+            }
+
+            .container {
+                grid-template-columns: 1fr 2fr;
+                gap: 2rem;
+                margin: 2rem auto;
+            }
+
+            .media-gallery {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+
+            .action-buttons {
+                flex-direction: row;
+            }
+
+            .vote-btn {
+                width: auto;
+            }
+
+            .submit-btn {
+                width: auto;
+            }
+
+            .send-btn {
+                width: auto;
+                align-self: flex-start;
+            }
+
+            .representative-dashboard {
+                grid-template-columns: 1fr 2fr;
+            }
+
+            .form-row {
+                flex-direction: row;
+            }
+
+            .launch-btn {
+                width: auto;
+            }
+
+            .wizard-steps {
+                flex-wrap: nowrap;
+            }
+
+            .wizard-steps::before {
+                display: block;
+            }
+
+            .legislation-header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+
+        /* Large Desktop Styles */
+        @media (min-width: 1024px) {
+            .media-gallery {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+
+            .village-map {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-top">
+            <div class="logo">
+                <i class="fas fa-hands-helping"></i>
+                <span>Gram Vaani &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+            </div>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <nav id="main-nav">
+            <ul>
+                <li><a href="#home"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="#issues"><i class="fas fa-exclamation-triangle"></i> Local Issues</a></li>
+                <li><a href="#media"><i class="fas fa-photo-film"></i> Village Media</a></li>
+                <li><a href="#legislation"><i class="fas fa-file-alt"></i> Panchayat</a></li>
+                <li><a href="#initiatives"><i class="fas fa-lightbulb"></i> Initiatives</a></li>
+            </ul>
+        </nav>
+        
+        <div class="location-selector">
+            <select id="neighborhood-select" onchange="changeLocation()">
+                <option value="bishnupur">Bishnupur Village</option>
+                <option value="jawhar">Bishnupur East Block</option>
+                <option value="dahanu">Bishnupur West Block</option>
+
+            </select>
+        </div>
+    </header>
+
+    <div class="container">
+        <aside>
+            <div class="panel notification-panel" id="notifications-panel">
+                <h3>Village Alerts <span class="badge">3 new</span></h3>
+                <div class="notification-list">
+                    <div class="notification urgent">
+                        <span class="icon">⚠️</span>
+                        <div class="content">
+                            <strong>Road Blockage</strong>
+                            <p>Main road to market blocked due to landslide near Hanuman Temple</p>
+                            <small>2 hours ago • 1.2 km from you</small>
+                        </div>
+                    </div>
+                    <div class="notification">
+                        <span class="icon">🏫</span>
+                        <div class="content">
+                            <strong>School Meeting</strong>
+                            <p>Discussing new midday meal program at Zilla Parishad School</p>
+                            <small>Yesterday • 0.5 km from you</small>
+                        </div>
+                    </div>
+                    <div class="notification">
+                        <span class="icon">🎉</span>
+                        <div class="content">
+                            <strong>Celebration</strong>
+                            <p>Village girl Priya K. tops district in 10th board exams</p>
+                            <small>3 days ago • 0.8 km from you</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="sarpanch-qoutes">
+                <p><strong>I promises to improve the village’s roads and drainage system to make transportation easier and prevent waterlogging. We assure voters of a regular supply of clean drinking water by installing new water tanks and hand pumps. Additionally, we are planing to create employment opportunities by promoting local skill development programs and supporting small businesses, helping villagers become self-reliant. - Sarpanch Patil</strong></p>
+            </div>
+
+            <div class="panel engagement-score">
+                <div class="score-circle"></div>
+                <div>
+                    <h4>Your Engagement Score</h4>
+                    <p>Top 15% in Bishnupur</p>
+                </div>
+            </div>
+    </div>
+    <section id="village-statistics">
+        <div class="panel">
+            <h3>Village Statistics</h3>
+            <div class="statistics-grid">
+                <div class="statistic">
+                    <h4>Total Population</h4>
+                    <p>1,500</p>
+                </div>
+                <div class="statistic">
+                    <h4>Number of Households</h4>
+                    <p>350</p>
+                </div>
+                <div class="statistic">
+                    <h4>Average Age</h4>
+                    <p>35 years</p>
+                </div>
+                <div class="statistic">
+                    <h4>Literacy Rate</h4>
+                    <p>85%</p>
+                </div>
+                <div class="statistic">
+                    <h4>Number of Schools</h4>
+                    <p>3</p>
+                </div>
+                <div class="statistic">
+                    <h4>Health Centers</h4>
+                    <p>1</p>
+                </div>
+            </div>
+        </div>
+    </section>
+        </aside>
+
+        <main>
+            <section id="home">
+                <div class="panel">
+                    <h3 id="location-name">Bishnupur Village Map</h3>
+                    <div id="villageMap" class="village-map"></div>
+                    <div class="map-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #ef4444;"></div>
+                            <span>Road Blocks</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #3b82f6;"></div>
+                            <span>Water Points</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #84cc16;"></div>
+                            <span>Farmland</span>
+                        </div>
+                    </div>
+
+                    <div class="roadblock-info">
+                        <h4><i class="fas fa-triangle-exclamation"></i> Active Road Block</h4>
+                        <p><strong>Location:</strong> Near Hanuman Temple on main market road</p>
+                        <p><strong>Reason:</strong> Landslide due to heavy rains</p>
+                        <p><strong>Expected Clearance:</strong> 2 days (until Friday evening)</p>
+                        <p><strong>Alternate Route:</strong> Use the path behind primary school</p>
+                    </div>
+                </div>
+
+                <div class="panel legislation-card">
+                    <div class="legislation-header">
+                        <h3>Panchayat Proposal #2023-12</h3>
+                        <span class="status pending">Under Review</span>
+                    </div>
+                    <h4>Official Title: Amendment to Water Distribution Schedule</h4>
+                    
+                    <div class="plain-language">
+                        <h5>In Simple Terms:</h5>
+                        <p>This would change the village water supply schedule to provide morning water from 6-8am (instead of 7-9am) and evening water from 5-7pm (instead of 4-6pm).</p>
+                    </div>
+                    
+                    <div class="details-toggle" onclick="toggleDetails(this)">
+                        <i class="fas fa-chevron-down"></i> Show Technical Details
+                    </div>
+                    <div class="technical-details" style="display: none;">
+                        <p>The proposed amendment modifies Section 4.2 of the Village Water Distribution Policy to adjust timings based on the new solar-powered pump installation. Morning supply would shift to 6:00-8:00 AM to accommodate farmers going to fields, while evening supply would move to 5:00-7:00 PM to align with household needs. The proposal includes a 3-month trial period with weekly monitoring of water pressure and storage tank levels.</p>
+                    </div>
+                    
+                    <div class="impact-visualization">
+                        <h5>Who This Affects:</h5>
+                        <div class="impact-meters">
+                            <div class="impact-meter">
+                                <label>Farmers</label>
+                                <div class="meter"><span style="width: 85%"></span></div>
+                            </div>
+                            <div class="impact-meter">
+                                <label>Households</label>
+                                <div class="meter"><span style="width: 65%"></span></div>
+                            </div>
+                            <div class="impact-meter">
+                                <label>School</label>
+                                <div class="meter"><span style="width: 45%"></span></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="support-btn" onclick="voteOnProposal('support')">
+                            <i class="fas fa-thumbs-up"></i> I Support This
+                        </button>
+                        <button class="oppose-btn" onclick="voteOnProposal('oppose')">
+                            <i class="fas fa-thumbs-down"></i> I Have Concerns
+                        </button>
+                        <button class="question-btn" onclick="showQuestionForm()">
+                            <i class="fas fa-question-circle"></i> Ask a Question
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel community-poll">
+                    <h3>Village Development Priority Survey</h3>
+                    <p>What should be our top priority for next year's Gram Panchayat budget?</p>
+                    
+                    <div class="poll-options">
+                        <div class="poll-option">
+                            <div class="option-text">Road Repairs</div>
+                            <div class="vote-meter">
+                                <div class="meter-fill" style="width: 45%"></div>
+                                <span class="percentage">45%</span>
+                            </div>
+                            <button class="vote-btn" onclick="castVote('road-repairs')">
+                                <i class="fas fa-vote-yea"></i> Vote
+                            </button>
+                        </div>
+                        <div class="poll-option">
+                            <div class="option-text">School Facilities</div>
+                            <div class="vote-meter">
+                                <div class="meter-fill" style="width: 30%"></div>
+                                <span class="percentage">30%</span>
+                            </div>
+                            <button class="vote-btn" onclick="castVote('school-facilities')">
+                                <i class="fas fa-vote-yea"></i> Vote
+                            </button>
+                        </div>
+                        <div class="poll-option">
+                            <div class="option-text">Water Pipeline</div>
+                            <div class="vote-meter">
+                                <div class="meter-fill" style="width: 15%"></div>
+                                <span class="percentage">15%</span>
+                            </div>
+                            <button class="vote-btn" onclick="castVote('water-pipeline')">
+                                <i class="fas fa-vote-yea"></i> Vote
+                            </button>
+                        </div>
+                        <div class="poll-option">
+                            <div class="option-text">Health Center</div>
+                            <div class="vote-meter">
+                                <div class="meter-fill" style="width: 10%"></div>
+                                <span class="percentage">10%</span>
+                            </div>
+                            <button class="vote-btn" onclick="castVote('health-center')">
+                                <i class="fas fa-vote-yea"></i> Vote
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="demographic-breakdown">
+                        <h4>Breakdown by Age Group</h4>
+                        <div class="breakdown-chart">
+                            <div class="age-bar" style="height: 60%;">
+                                <span class="age-label">18-30</span>
+                            </div>
+                            <div class="age-bar" style="height: 80%;">
+                                <span class="age-label">31-45</span>
+                            </div>
+                            <div class="age-bar" style="height: 40%;">
+                                <span class="age-label">46-60</span>
+                            </div>
+                            <div class="age-bar" style="height: 30%;">
+                                <span class="age-label">60+</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="issues" style="display: none;">
+                <div class="panel">
+                    <h2>Local Issues & Solutions</h2>
+                    <p>Report and track issues affecting our village</p>
+                    
+                    <div class="issue-tracker">
+                        <div class="issue-card urgent">
+                            <div class="issue-header">
+                                <h3><i class="fas fa-triangle-exclamation"></i> Water Contamination</h3>
+                                <span class="status in-progress">In Progress</span>
+                            </div>
+                            <div class="issue-content">
+                                <p><strong>Location:</strong> Near Shivaji Chowk, Ward 3</p>
+                                <p><strong>Reported by:</strong> Sunita Patil (15 Oct 2023)</p>
+                                <p><strong>Description:</strong> Dirty water supply with foul smell since 3 days. Affecting 25 households.</p>
+                                <div class="progress-update">
+                                    <h4><i class="fas fa-tasks"></i> Progress</h4>
+                                    <p>Water samples collected for testing (17 Oct). Temporary water tanker arranged.</p>
+                                    <small>Last update: 18 Oct 2023 by Health Committee</small>
+                                </div>
+                            </div>
+                            <div class="issue-actions">
+                                <button class="support-btn" onclick="supportIssue(this)">
+                                    <i class="fas fa-thumbs-up"></i> Support (42)
+                                </button>
+                                <button class="question-btn" onclick="addComment()">
+                                    <i class="fas fa-comment"></i> Comment
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="issue-card">
+                            <div class="issue-header">
+                                <h3><i class="fas fa-road"></i> Pothole Repair</h3>
+                                <span class="status resolved">Resolved</span>
+                            </div>
+                            <div class="issue-content">
+                                <p><strong>Location:</strong> Market Road near Post Office</p>
+                                <p><strong>Reported by:</strong> Ramesh Jadhav (5 Oct 2023)</p>
+                                <p><strong>Description:</strong> Large pothole causing accidents, especially during rains.</p>
+                                <div class="progress-update">
+                                    <h4><i class="fas fa-check-circle"></i> Resolution</h4>
+                                    <p>Pothole filled with concrete mixture. Completed on 12 Oct 2023.</p>
+                                </div>
+                            </div>
+                            <div class="issue-actions">
+                                <button class="support-btn" onclick="supportIssue(this)">
+                                    <i class="fas fa-thumbs-up"></i> Support (28)
+                                </button>
+                                <button class="verify-btn" onclick="verifyResolution()">
+                                    <i class="fas fa-check"></i> Verify Fix
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="issue-card">
+                            <div class="issue-header">
+                                <h3><i class="fas fa-lightbulb"></i> Street Light Repair</h3>
+                                <span class="status pending">Pending</span>
+                            </div>
+                            <div class="issue-content">
+                                <p><strong>Location:</strong> Near Anganwadi Center, Ward 2</p>
+                                <p><strong>Reported by:</strong> Meena Deshpande (20 Oct 2023)</p>
+                                <p><strong>Description:</strong> Two street lights not working, making area unsafe at night.</p>
+                                <div class="progress-update">
+                                    <h4><i class="fas fa-info-circle"></i> Update</h4>
+                                    <p>Issue acknowledged by Electricity Committee. Parts ordered.</p>
+                                </div>
+                            </div>
+                            <div class="issue-actions">
+                                <button class="support-btn" onclick="supportIssue(this)">
+                                    <i class="fas fa-thumbs-up"></i> Support (35)
+                                </button>
+                                <button class="remind-btn" onclick="sendReminder()">
+                                    <i class="fas fa-bell"></i> Remind
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="add-issue-form">
+                        <h3><i class="fas fa-plus-circle"></i> Report New Issue</h3>
+                        <form id="issueForm" onsubmit="submitIssue(event)">
+                            <div class="form-group">
+                                <label>Issue Title</label>
+                                <input type="text" placeholder="Briefly describe the issue" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Location</label>
+                                    <select required>
+                                        <option value="">Select location</option>
+                                        <option>Ward 1</option>
+                                        <option>Ward 2</option>
+                                        <option>Ward 3</option>
+                                        <option>Market Area</option>
+                                        <option>School Road</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Category</label>
+                                    <select required>
+                                        <option value="">Select category</option>
+                                        <option>Water & Sanitation</option>
+                                        <option>Roads</option>
+                                        <option>Electricity</option>
+                                        <option>Sanitation</option>
+                                        <option>Health</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea placeholder="Provide details about the issue..." required></textarea>
+                            </div>
+                            <button type="submit" class="submit-btn">
+                                <i class="fas fa-paper-plane"></i> Submit Issue
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section id="legislation" style="display: none;">
+                <div class="panel">
+                    <h2>Panchayat Committee & Decisions</h2>
+                    
+                    <div class="panchayat-members">
+                        <h3><i class="fas fa-users"></i> Current Panchayat Committee (2022-2027)</h3>
+                        <div class="members-grid">
+                            <div class="member-card">
+                                <img src="https://theleaderspage.com/wp-content/uploads/2022/06/K.-Ramesh-Babu.jpeg" alt="Sarpanch">
+                                <h4>Rajesh Patil</h4>
+                                <p><strong>Sarpanch</strong></p>
+                                <div class="member-works">
+                                    <h5>Recent Works:</h5>
+                                    <ul>
+                                        <li>Solar street light installation (2023)</li>
+                                        <li>Village drainage system (2022)</li>
+                                        <li>Mid-day meal program expansion (2021)</li>
+                                    </ul>
+                                </div>
+                                <p><i class="fas fa-phone"></i> 9876543210</p>
+                            </div>
+                            
+                            <div class="member-card">
+                                <img src="https://theleaderspage.com/wp-content/uploads/2022/12/Guruka-Kumar-Yadav.png" alt="Deputy Sarpanch">
+                                <h4>Prahalad More</h4>
+                                <p><strong>Deputy Sarpanch</strong></p>
+                                <div class="member-works">
+                                    <h5>Recent Works:</h5>
+                                    <ul>
+                                        <li>Women's self-help group formation (2023)</li>
+                                        <li>School toilet renovation (2022)</li>
+                                        <li>Vaccination drive organizer (2021)</li>
+                                    </ul>
+                                </div>
+                                <p><i class="fas fa-phone"></i> 8765432109</p>
+                            </div>
+                            
+                            <div class="member-card">
+                                <img src="https://randomuser.me/api/portraits/men/65.jpg" alt="Member">
+                                <h4>Vijay Kadam</h4>
+                                <p><strong>Water Committee Head</strong></p>
+                                <div class="member-works">
+                                    <h5>Recent Works:</h5>
+                                    <ul>
+                                        <li>New borewell installation (2023)</li>
+                                        <li>Water tank cleaning initiative (2022)</li>
+                                        <li>Rainwater harvesting project (2021)</li>
+                                    </ul>
+                                </div>
+                                <p><i class="fas fa-phone"></i> 7654321098</p>
+                            </div>
+                            
+                            <div class="member-card">
+                                <img src="https://akm-img-a-in.tosshub.com/indiatoday/images/bodyeditor/201804/chhavi_rajawat-x600.jpg?FwHH2_0k_1Hjv2UY95uAcvosOunKBKKF" alt="Member">
+                                <h4>Anjali Pawar</h4>
+                                <p><strong>Education Committee Head</strong></p>
+                                <div class="member-works">
+                                    <h5>Recent Works:</h5>
+                                    <ul>
+                                        <li>School computer lab setup (2023)</li>
+                                        <li>Free textbook distribution (2022)</li>
+                                        <li>Adult literacy program (2021)</li>
+                                    </ul>
+                                </div>
+                                <p><i class="fas fa-phone"></i> 6543210987</p>
+                            </div>
+                            
+                            <div class="member-card">
+                                <img src="https://cdn1.expresscomputer.in/wp-content/uploads/2020/04/27115946/IMG-20200425-WA0008.jpg" alt="Member">
+                                <h4>Sanjana Deshmukh</h4>
+                                <p><strong>Health Committee Head</strong></p>
+                                <div class="member-works">
+                                    <h5>Recent Works:</h5>
+                                    <ul>
+                                        <li>Monthly health camps (2023)</li>
+                                        <li>Sanitation awareness drive (2022)</li>
+                                        <li>COVID vaccination center setup (2021)</li>
+                                    </ul>
+                                </div>
+                                <p><i class="fas fa-phone"></i> 5432109876</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="panchayat-decisions">
+                        <h3><i class="fas fa-file-alt"></i> Recent Panchayat Decisions</h3>
+                        <div class="decision-list">
+                            <div class="decision-card">
+                                <h4>Water Supply Timings Change</h4>
+                                <p><strong>Date:</strong> 15 October 2023</p>
+                                <p><strong>Decision:</strong> Morning water supply changed to 6-8 AM (from 7-9 AM) and evening to 5-7 PM (from 4-6 PM) starting 1 November.</p>
+                                <p><strong>Vote:</strong> 7 in favor, 2 against</p>
+                            </div>
+                            
+                            <div class="decision-card">
+                                <h4>Market Cleaning Fees</h4>
+                                <p><strong>Date:</strong> 5 October 2023</p>
+                                <p><strong>Decision:</strong> Approved ₹50 monthly fee from each shop for professional cleaning services.</p>
+                                <p><strong>Vote:</strong> Unanimous approval</p>
+                            </div>
+                            
+                            <div class="decision-card">
+                                <h4>School Bus Service</h4>
+                                <p><strong>Date:</strong> 20 September 2023</p>
+                                <p><strong>Decision:</strong> Approved budget for new school bus to serve remote hamlets, starting January 2024.</p>
+                                <p><strong>Vote:</strong> 8 in favor, 1 abstained</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="upcoming-meetings">
+                        <h3><i class="fas fa-calendar-alt"></i> Upcoming Meetings</h3>
+                        <div class="meeting-card">
+                            <h4>Monthly Gram Sabha</h4>
+                            <p><strong>Date:</strong> 5 November 2023</p>
+                            <p><strong>Time:</strong> 10:00 AM at Panchayat Office</p>
+                            <p><strong>Agenda:</strong> Budget review, Road repair proposals, New health center plan</p>
+                            <button class="attend-btn" onclick="rsvpMeeting()">
+                                <i class="fas fa-user-check"></i> RSVP Attendance
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="media" style="display: none;">
+                <div class="panel">
+                    <h2>Village Media & Events</h2>
+                    <p>Celebrating our community's achievements and sharing important updates</p>
+                    
+                    <div class="media-gallery">
+                        <!-- Achievement Celebration -->
+                        <div class="media-card">
+                            <div class="media-image">
+                                <img src="https://media.istockphoto.com/id/1453305218/photo/happy-rural-indian-student-schoolgirl-wearing-blue-government-school-uniform-holding-books.jpg?s=612x612&w=0&k=20&c=qyQEt3dGrsCaS2wRrrK1PhPd_EaTMx_-YGZxv-Z7LOc=" alt="Student achievement">
+                            </div>
+                            <div class="media-content">
+                                <span class="celebrate-tag">Celebration</span>
+                                <h3 class="media-title">Priya tops district in 10th exams</h3>
+                                <div class="media-meta">
+                                    <span><i class="fas fa-user"></i> Posted by Teacher</span>
+                                    <span><i class="fas fa-calendar"></i> 2 days ago</span>
+                                </div>
+                                <p class="media-description">Our village girl Priya K. scored 98% in SSC exams, ranking first in Jawhar district. Celebration at school tomorrow!</p>
+                                <div class="media-actions">
+                                    <div class="verify-count">
+                                        <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                                        <span>48 verified</span>
+                                    </div>
+                                    <button class="verify-btn approve" onclick="verifyMedia(this, true)">
+                                        <i class="fas fa-check"></i> Confirm
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Incident Report -->
+                        <div class="media-card">
+                            <div class="media-image">
+                                <img src="https://bsmedia.business-standard.com/_media/bs/img/article/2024-07/15/full/1721033885-7643.jpg" alt="Road blockage">
+                            </div>
+                            <div class="media-content">
+                                <h3 class="media-title">Landslide blocks market road</h3>
+                                <div class="media-meta">
+                                    <span><i class="fas fa-user"></i> Posted by Ramesh T.</span>
+                                    <span><i class="fas fa-calendar"></i> 3 hours ago</span>
+                                </div>
+                                <p class="media-description">Heavy rains caused landslide near Hanuman Temple. Road completely blocked. Use alternate path behind school.</p>
+                                <div class="media-actions">
+                                    <div class="verify-count">
+                                        <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                                        <span>12 verified</span>
+                                    </div>
+                                    <div class="verify-buttons">
+                                        <button class="verify-btn approve" onclick="verifyMedia(this, true)">
+                                            <i class="fas fa-check"></i> Confirm
+                                        </button>
+                                        <button class="verify-btn dispute" onclick="verifyMedia(this, false)">
+                                            <i class="fas fa-times"></i> Dispute
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Cultural Event -->
+                        <div class="media-card">
+                            <div class="media-image">
+                                <img src="https://images.unsplash.com/photo-1605210053443-44a8a5a9e0a6?q=80&w=1470&auto=format&fit=crop" alt="Village festival">
+                            </div>
+                            <div class="media-content">
+                                <span class="celebrate-tag">Event</span>
+                                <h3 class="media-title">Annual Harvest Festival</h3>
+                                <div class="media-meta">
+                                    <span><i class="fas fa-user"></i> Posted by Panchayat</span>
+                                    <span><i class="fas fa-calendar"></i> 1 week ago</span>
+                                </div>
+                                <p class="media-description">Join us for 3-day harvest festival starting this Friday at village square. Cultural programs, food stalls, and more!</p>
+                                <div class="media-actions">
+                                    <div class="verify-count">
+                                        <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                                        <span>92 verified</span>
+                                    </div>
+                                    <button class="verify-btn approve" onclick="verifyMedia(this, true)">
+                                        <i class="fas fa-check"></i> Confirm
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- New Development -->
+                        <div class="media-card">
+                            <div class="media-image">
+                                <img src="https://images.unsplash.com/photo-1581093196271-cb5ba3d1cbf0?q=80&w=1470&auto=format&fit=crop" alt="Solar panels">
+                            </div>
+                            <div class="media-content">
+                                <h3 class="media-title">Solar panels installed at school</h3>
+                                <div class="media-meta">
+                                    <span><i class="fas fa-user"></i> Posted by Headmaster</span>
+                                    <span><i class="fas fa-calendar"></i> 5 days ago</span>
+                                </div>
+                                <p class="media-description">New solar power system installed at Zilla Parishad School. Will provide uninterrupted electricity for computer lab.</p>
+                                <div class="media-actions">
+                                    <div class="verify-count">
+                                        <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                                        <span>37 verified</span>
+                                    </div>
+                                    <button class="verify-btn approve" onclick="verifyMedia(this, true)">
+                                        <i class="fas fa-check"></i> Confirm
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Add Media Form -->
+                    <div class="add-media-form">
+                        <h3><i class="fas fa-plus-circle"></i> Share News or Event</h3>
+                        <form id="mediaForm" onsubmit="submitMedia(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Title</label>
+                                    <input type="text" placeholder="What's happening?" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Category</label>
+                                    <select required>
+                                        <option value="">Select category</option>
+                                        <option>Incident Report</option>
+                                        <option>Achievement</option>
+                                        <option>Event</option>
+                                        <option>Development</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea placeholder="Provide details..." required></textarea>
+                            </div>
+                            
+                            <div class="upload-area" onclick="document.getElementById('mediaUpload').click()">
+                                <i class="fas fa-images"></i>
+                                <p>Click to upload photo or drag & drop</p>
+                                <input type="file" id="mediaUpload" accept="image/*" style="display: none;" onchange="previewMedia(this)">
+                            </div>
+                            <div id="imagePreview" style="display: none; margin-bottom: 1rem;">
+                                <img id="previewImage" src="#" alt="Preview" style="max-width: 100%; max-height: 200px; border-radius: 8px;">
+                            </div>
+                            
+                            <button type="submit" class="submit-btn">
+                                <i class="fas fa-paper-plane"></i> Share with Village
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section id="representatives" style="display: none;">
+                <div class="panel representative-dashboard">
+                    <div class="rep-profile">
+                        <img src="https://media.emirates247.com/images/2014/11/bach1.JPG" alt="Sarpanch Bhide">
+                        <h3>Sarpanch Nandu Bhide</h3>
+                        <p>Bishnupur Gram Panchayat</p>
+                        <div class="response-rate">
+                            <div class="rating">78%</div>
+                            <span>Response rate to villagers</span>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <p><i class="fas fa-phone"></i> 98765 43210</p>
+                            <p><i class="fas fa-envelope"></i> sarpanch.bishnupur@gov.in</p>
+                        </div>
+                    </div>
+                    
+                    <div class="feedback-form">
+                        <h4>Send Your Feedback</h4>
+                        <select id="topic-select">
+                            <option>Select a topic</option>
+                            <option>Water Supply</option>
+                            <option>Road Maintenance</option>
+                            <option>Agriculture Issues</option>
+                            <option>School Facilities</option>
+                            <option>Health Services</option>
+                        </select>
+                        <textarea placeholder="Your message..."></textarea>
+                        <div class="privacy-options">
+                            <label><input type="radio" name="privacy" checked> Share publicly</label>
+                            <label><input type="radio" name="privacy"> Send privately</label>
+                        </div>
+                        <button class="send-btn" onclick="sendMessage()">
+                            <i class="fas fa-paper-plane"></i> Send Message
+                        </button>
+                    </div>
+                    
+                    <div class="public-responses">
+                        <h4>Recent Public Responses</h4>
+                        <div class="response">
+                            <p class="question"><strong>Vikas M:</strong> When will the road to the market be repaired?</p>
+                            <p class="answer"><strong>Sarpanch Patil:</strong> We've approved the budget and work will begin after monsoon season ends in October.</p>
+                            <small>Posted 5 days ago</small>
+                        </div>
+                        <div class="response">
+                            <p class="question"><strong>Sunita T:</strong> Why is the water supply timing changing?</p>
+                            <p class="answer"><strong>Sarpanch Patil:</strong> The new schedule aligns with our solar pump efficiency and farmer needs. We'll review after 3 months.</p>
+                            <small>Posted 2 weeks ago</small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="initiatives" style="display: none;">
+                <div class="panel initiative-tool">
+                    <h2>Start a Village Initiative</h2>
+                    
+                    <div class="wizard-steps">
+                        <div class="step active">1. Define Your Goal</div>
+                        <div class="step">2. Description</div>
+                        <div class="step">3. Category</div>
+                        <div class="step">4. Gather Support</div>
+                    </div>
+                    
+                    <div class="initiative-form">
+                        <!-- Step 1: Define Your Goal -->
+                        <div class="form-group">
+                            <label>Initiative Title</label>
+                            <input type="text" placeholder="e.g. 'Clean Water for Bishnupur'" required>
+                            <p class="hint">Give your initiative a clear, descriptive name</p>
+                        </div>
+                        
+                        <!-- Step 2: Description -->
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea placeholder="Explain what you want to accomplish and why it's important..." required></textarea>
+                            <p class="hint">Be specific about the problem and your proposed solution</p>
+                        </div>
+                        
+                        <!-- Step 3: Category -->
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select required>
+                                <option value="">Select a category</option>
+                                <option>Water & Sanitation</option>
+                                <option>Agriculture</option>
+                                <option>Education</option>
+                                <option>Health</option>
+                                <option>Infrastructure</option>
+                            </select>
+                            <p class="hint">Choose the area your initiative focuses on</p>
+                        </div>
+                        
+                        <!-- Step 4: Target Supporters -->
+                        <div class="form-group">
+                            <label>Target Supporters</label>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="number" placeholder="100" min="10" required> villagers
+                            </div>
+                            <p class="hint">Set a goal for how many villagers need to support this</p>
+                        </div>
+                        
+                        <button class="launch-btn" onclick="launchInitiative()">
+                            <i class="fas fa-arrow-right"></i> Next Step
+                        </button>
+                    </div>
+                    
+                    <div class="success-stories">
+                        <h4>Recently Successful Initiatives</h4>
+                        <div class="story-card">
+                            <h5>Solar Street Lights</h5>
+                            <p>150 supporters • Installed 20 lights in 2022</p>
+                        </div>
+                        <div class="story-card">
+                            <h5>Community Toilets</h5>
+                            <p>200 supporters • Built 5 units near market area</p>
+                        </div>
+                        <div class="story-card">
+                            <h5>Village Library</h5>
+                            <p>80 supporters • Opened in 2021 with 500 books</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal">
+        <div class="modal-content">
+            <span onclick="hideAuth()">×</span>
+            <h3 id="auth-title">Login</h3>
+            <input type="text" id="auth-email" placeholder="Email/Phone">
+            <input type="password" id="auth-password" placeholder="Password">
+            <input type="text" id="otp" placeholder="Enter OTP" required>
+            <button onclick="handleAuth()" class="submit-btn">Submit</button>
+        </div>
+    </div>
+
+    <!-- Auth Options Menu -->
+    <div id="auth-options">
+        <div class="auth-option member-option" onclick="showAuthForm('member', 'signin')">
+            <i class="fas fa-sign-in-alt"></i> Member Sign In
+        </div>
+        <div class="auth-option member-option" onclick="showAuthForm('member', 'signup')">
+            <i class="fas fa-user-plus"></i> Member Sign Up
+        </div>
+        <div class="auth-option panchayat-option" onclick="showAuthForm('panchayat', 'signin')">
+            <i class="fas fa-sign-in-alt"></i> Panchayat Sign In
+        </div>
+        <div class="auth-option panchayat-option" onclick="showAuthForm('panchayat', 'signup')">
+            <i class="fas fa-user-plus"></i> Panchayat Sign Up
+        </div>
+    </div>
+    
+
+    <!-- Settings Menu -->
+    <div id="settings-menu">
+        <div class="settings-option" onclick="showProfile()">
+            <i class="fas fa-user"></i> Profile
+        </div>
+        <div class="settings-option" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </div>
+    </div>
+
+
+    <!-- Language Toggle -->
+    <button class="lang-toggle" onclick="toggleLanguage()">
+        <i class="fas fa-language"></i>
+        <span>हिंदी</span>
+    </button>
+
+    <!-- Settings Button -->
+    <button class="settings-btn" onclick="toggleSettingsMenu()">
+        <i class="fas fa-cog"></i>
+    </button>
+
+    <!-- Sign In Button -->
+    <button class="signin-btn" onclick="showAuthOptions()">
+        <span>Sign In</span>
+    </button>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // App State
+        const appState = {
+            currentUser: null,
+            currentLocation: 'bishnupur',
+            locations: {
+                bishnupur: {
+                    name: 'Bishnupur Village',
+                    coordinates: [19.8762, 73.2584],
+                    zoom: 15,
+                    notifications: [
+                        {
+                            type: 'urgent',
+                            icon: '⚠️',
+                            title: 'Road Blockage',
+                            description: 'Main road to market blocked due to landslide near Hanuman Temple',
+                            time: '2 hours ago • 1.2 km from you'
+                        },
+                        {
+                            type: 'normal',
+                            icon: '🏫',
+                            title: 'School Meeting',
+                            description: 'Discussing new midday meal program at Zilla Parishad School',
+                            time: 'Yesterday • 0.5 km from you'
+                        },
+                        {
+                            type: 'normal',
+                            icon: '🎉',
+                            title: 'Celebration',
+                            description: 'Village girl Priya K. tops district in 10th board exams',
+                            time: '3 days ago • 0.8 km from you'
+                        }
+                    ]
+                },
+                jawhar: {
+                    name: 'Jawhar District',
+                    coordinates: [19.9122, 73.2269],
+                    zoom: 12,
+                    notifications: [
+                        {
+                            type: 'urgent',
+                            icon: '⚠️',
+                            title: 'Water Shortage',
+                            description: 'District facing water shortage, rationing in effect',
+                            time: '5 hours ago • District-wide'
+                        },
+                        {
+                            type: 'normal',
+                            icon: '🏥',
+                            title: 'Health Camp',
+                            description: 'Free health checkup camp at district hospital this weekend',
+                            time: '2 days ago • 5 km from you'
+                        }
+                    ]
+                },
+                dahanu: {
+                    name: 'Dahanu Block',
+                    coordinates: [19.9667, 72.7333],
+                    zoom: 11,
+                    notifications: [
+                        {
+                            type: 'normal',
+                            icon: '🏛️',
+                            title: 'Block Development Meeting',
+                            description: 'Monthly development meeting at block office',
+                            time: 'Tomorrow • 8 km from you'
+                        }
+                    ]
+                },
+                mokhada: {
+                    name: 'Mokhada Panchayat',
+                    coordinates: [19.9333, 73.3333],
+                    zoom: 13,
+                    notifications: [
+                        {
+                            type: 'urgent',
+                            icon: '⚠️',
+                            title: 'Crop Damage',
+                            description: 'Heavy rains cause crop damage in western fields',
+                            time: '1 day ago • 3 km from you'
+                        }
+                    ]
+                },
+                wada: {
+                    name: 'Wada Region',
+                    coordinates: [19.6500, 73.1500],
+                    zoom: 11,
+                    notifications: [
+                        {
+                            type: 'normal',
+                            icon: '🎓',
+                            title: 'Scholarship Program',
+                            description: 'Applications open for tribal student scholarships',
+                            time: '1 week ago • Region-wide'
+                        }
+                    ]
+                }
+            },
+            map: null
+        };
+
+        // Initialize village map
+        function initMap() {
+            const currentLocation = appState.locations[appState.currentLocation];
+            appState.map = L.map('villageMap').setView(currentLocation.coordinates, currentLocation.zoom);
+            
+            // Use OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(appState.map);
+
+            // Add location-specific features
+            updateMapFeatures();
+        }
+
+        function updateMapFeatures() {
+            // Clear existing features
+            appState.map.eachLayer(layer => {
+                if (layer instanceof L.Polygon || layer instanceof L.Marker || layer instanceof L.CircleMarker) {
+                    appState.map.removeLayer(layer);
+                }
+            });
+
+            const currentLocation = appState.locations[appState.currentLocation];
+            
+            // Add boundary based on location
+            if (appState.currentLocation === 'bishnupur') {
+                const villageBoundary = L.polygon([
+                    [19.8800, 73.2500],
+                    [19.8800, 73.2650],
+                    [19.8700, 73.2650],
+                    [19.8700, 73.2500]
+                ], {
+                    color: '#2563eb',
+                    fillColor: '#3b82f6',
+                    fillOpacity: 0.2,
+                    weight: 2
+                }).addTo(appState.map).bindPopup(`${currentLocation.name} Boundary`);
+
+                // Add road blocks
+                const roadBlock = L.marker([19.8765, 73.2550], {
+                    icon: L.divIcon({
+                        className: 'road-block-icon',
+                        html: '<i class="fas fa-triangle-exclamation" style="color: #ef4444; font-size: 24px;"></i>',
+                        iconSize: [24, 24]
+                    })
+                }).addTo(appState.map).bindPopup('<b>Road Block</b><br>Landslide near Hanuman Temple<br><small>Expected clearance: 2 days</small>');
+
+                // Add important village locations
+                const locations = [
+                    {
+                        pos: [19.8770, 73.2560],
+                        name: 'Gram Panchayat Office',
+                        icon: 'building',
+                        color: '#2563eb'
+                    },
+                    {
+                        pos: [19.8750, 73.2530],
+                        name: 'Zilla Parishad School',
+                        icon: 'school',
+                        color: '#3b82f6'
+                    },
+                    {
+                        pos: [19.8780, 73.2600],
+                        name: 'Primary Health Center',
+                        icon: 'hospital',
+                        color: '#ef4444'
+                    },
+                    {
+                        pos: [19.8740, 73.2580],
+                        name: 'Hanuman Temple',
+                        icon: 'place-of-worship',
+                        color: '#f59e0b'
+                    },
+                    {
+                        pos: [19.8760, 73.2520],
+                        name: 'Water Tank',
+                        icon: 'faucet-drip',
+                        color: '#3b82f6'
+                    }
+                ];
+
+                locations.forEach(loc => {
+                    L.marker(loc.pos, {
+                        icon: L.divIcon({
+                            className: 'village-location-icon',
+                            html: `<i class="fas fa-${loc.icon}" style="color: ${loc.color}; font-size: 20px;"></i>`,
+                            iconSize: [20, 20]
+                        })
+                    }).addTo(appState.map).bindPopup(loc.name);
+                });
+
+                // Add farmland areas
+                const farmland = L.polygon([
+                    [19.8720, 73.2520],
+                    [19.8720, 73.2600],
+                    [19.8680, 73.2600],
+                    [19.8680, 73.2520]
+                ], {
+                    color: '#84cc16',
+                    fillColor: '#84cc16',
+                    fillOpacity: 0.3,
+                    weight: 2
+                }).addTo(appState.map).bindPopup('Agricultural Land');
+
+                // Add water points
+                const waterPoints = [
+                    [19.8755, 73.2540],
+                    [19.8775, 73.2570],
+                    [19.8735, 73.2590]
+                ];
+
+                waterPoints.forEach(point => {
+                    L.circleMarker(point, {
+                        radius: 6,
+                        color: '#3b82f6',
+                        fillColor: '#3b82f6',
+                        fillOpacity: 1
+                    }).addTo(appState.map).bindPopup('Public Water Point');
+                });
+            } else if (appState.currentLocation === 'jawhar') {
+                // Jawhar District features
+                const districtBoundary = L.polygon([
+                    [19.9500, 73.1500],
+                    [19.9500, 73.3000],
+                    [19.8500, 73.3000],
+                    [19.8500, 73.1500]
+                ], {
+                    color: '#2563eb',
+                    fillColor: '#3b82f6',
+                    fillOpacity: 0.1,
+                    weight: 2
+                }).addTo(appState.map).bindPopup(`${currentLocation.name} Boundary`);
+
+                // Add important district locations
+                const districtLocations = [
+                    {
+                        pos: [19.9122, 73.2269],
+                        name: 'District Headquarters',
+                        icon: 'building',
+                        color: '#2563eb'
+                    },
+                    {
+                        pos: [19.9000, 73.2400],
+                        name: 'District Hospital',
+                        icon: 'hospital',
+                        color: '#ef4444'
+                    },
+                    {
+                        pos: [19.9200, 73.2000],
+                        name: 'Bus Station',
+                        icon: 'bus',
+                        color: '#f59e0b'
+                    }
+                ];
+
+                districtLocations.forEach(loc => {
+                    L.marker(loc.pos, {
+                        icon: L.divIcon({
+                            className: 'village-location-icon',
+                            html: `<i class="fas fa-${loc.icon}" style="color: ${loc.color}; font-size: 20px;"></i>`,
+                            iconSize: [20, 20]
+                        })
+                    }).addTo(appState.map).bindPopup(loc.name);
+                });
+
+                // Add water shortage alert
+                const waterAlert = L.marker([19.9050, 73.2200], {
+                    icon: L.divIcon({
+                        className: 'water-alert-icon',
+                        html: '<i class="fas fa-tint" style="color: #3b82f6; font-size: 24px;"></i>',
+                        iconSize: [24, 24]
+                    })
+                }).addTo(appState.map).bindPopup('<b>Water Shortage</b><br>Rationing in effect due to low reservoir levels');
+            }
+        }
+
+        // Change location when dropdown changes
+        function changeLocation() {
+            const select = document.getElementById('neighborhood-select');
+            appState.currentLocation = select.value;
+            
+            // Update map view
+            const location = appState.locations[appState.currentLocation];
+            appState.map.setView(location.coordinates, location.zoom);
+            
+            // Update location name
+            document.getElementById('location-name').textContent = `${location.name} Map`;
+            
+            // Update notifications
+            updateNotifications();
+            
+            // Update map features
+            updateMapFeatures();
+        }
+
+        // Update notifications based on current location
+        function updateNotifications() {
+            const location = appState.locations[appState.currentLocation];
+            const notificationList = document.querySelector('.notification-list');
+            notificationList.innerHTML = '';
+            
+            location.notifications.forEach(notification => {
+                const notificationElement = document.createElement('div');
+                notificationElement.className = `notification ${notification.type === 'urgent' ? 'urgent' : ''}`;
+                notificationElement.innerHTML = `
+                    <span class="icon">${notification.icon}</span>
+                    <div class="content">
+                        <strong>${notification.title}</strong>
+                        <p>${notification.description}</p>
+                        <small>${notification.time}</small>
+                    </div>
+                `;
+                notificationList.appendChild(notificationElement);
+            });
+            
+            // Update badge count
+            document.querySelector('.badge').textContent = `${location.notifications.length} new`;
+        }
+
+        // Toggle mobile menu
+        function toggleMobileMenu() {
+            const nav = document.getElementById('main-nav');
+            nav.classList.toggle('active');
+        }
+
+        // Toggle legislation details
+        function toggleDetails(element) {
+            const details = element.nextElementSibling;
+            details.style.display = details.style.display === 'none' ? 'block' : 'none';
+            element.innerHTML = details.style.display === 'none' ? 
+                '<i class="fas fa-chevron-down"></i> Show Technical Details' : 
+                '<i class="fas fa-chevron-up"></i> Hide Details';
+        }
+
+        // Navigation between sections
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                
+                // Hide all sections
+                document.querySelectorAll('main > section').forEach(section => {
+                    section.style.display = 'none';
+                });
+                
+                // Show target section
+                document.getElementById(targetId).style.display = 'block';
+                
+                // Close mobile menu if open
+                document.getElementById('main-nav').classList.remove('active');
+            });
+        });
+
+        // New functions for issues and panchayat sections
+        function supportIssue(button) {
+            if (!appState.currentUser) {
+                showAuth();
+                return;
+            }
+            
+            const currentCount = parseInt(button.textContent.match(/\d+/)[0]);
+            button.innerHTML = `<i class="fas fa-thumbs-up"></i> Support (${currentCount + 1})`;
+            button.classList.add('supported');
+            setTimeout(() => {
+                button.style.backgroundColor = '#f8fafc';
+                button.style.color = 'var(--success)';
+                button.style.border = '1px solid var(--success)';
+            }, 300);
+        }
+
+        function submitIssue(event) {
+            event.preventDefault();
+            
+            if (!appState.currentUser) {
+                showAuth();
+                return;
+            }
+            
+            const form = event.target;
+            const title = form.querySelector('input').value;
+            alert(`"${title}" issue has been reported to the Panchayat.`);
+            form.reset();
+        }
+
+        function verifyResolution() {
+            if (!appState.currentUser) {
+                showAuth();
+                return;
+            }
+            
+            alert('Thank you for verifying the resolution. Your feedback has been recorded.');
+        }
+
+        function addComment() {
+            if (!appState.currentUser) {
+                showAuth();
+                return;
+            }
+            
+            const comment = prompt('Enter your comment about this issue:');
+            if (comment) {
+                alert('Your comment has been added to the discussion.');
+            }
+        }
+
+        function sendReminder() {
+            if (!appState.currentUser) {
+                showAuth();
+                return;
+            }
+            
+            alert('Reminder has been sent to the concerned committee.');
+        }
+
+        function rsvpMeeting() {
+            if (!appState.currentUser) {
+                showAuth();
+                return;
+            }
+            
+            alert('Your attendance has been registered for the upcoming meeting.');
+        }
+
+        // Voting functionality
+        function castVote(option) {
+            if (!appState.currentUser) {
+                showAuth();
+                return;
+            }
+            
+            alert(`Thank you for voting on "${option}"! Your vote has been recorded.`);
+        }
+
+        function voteOnProposal(position) {
+            if (!appState.currentUser) {
+                showAuth();
+                return;
+            }
+            
+            alert(`Your ${position} position has been recorded for this proposal.`);
+        }
+
+        // Representative messaging
+        function sendMessage() {
+            if (!appState.currentUser) {
+                showAuth();
+                return;
+            }
+            
+            const topic = document.getElementById('topic-select').value;
+            const message = document.querySelector('.feedback-form textarea').value;
+            const isPublic = document.querySelector('input[name="privacy"]:checked').value === 'on';
+            
+            if (!topic || topic === 'Select a topic') {
+                alert('Please select a topic for your message');
+                return;
+            }
+            
+            if (!message.trim()) {
+                alert('Please enter your message');
+                return;
+            }
+            
+            alert(`Your message about ${topic} has been ${isPublic ? 'shared publicly' : 'sent privately'} to Sarpanch Patil.`);
+            document.querySelector('.feedback-form textarea').value = '';
+        }
+
+        // Initiative wizard functionality
+        let currentStep = 1;
+
+        function updateWizardSteps() {
+            document.querySelectorAll('.wizard-steps .step').forEach((step, index) => {
+                if (index + 1 === currentStep) {
+                    step.classList.add('active');
+                } else {
+                    step.classList.remove('active');
+                }
+            });
+            
+            // Show/hide form sections based on current step
+            document.querySelectorAll('.initiative-form > div').forEach((section, index) => {
+                section.style.display = index + 1 === currentStep ? 'block' : 'none';
+            });
+            
+            // Update button text
+            const launchBtn = document.querySelector('.launch-btn');
+            if (currentStep === 4) {
+                launchBtn.innerHTML = '<i class="fas fa-check"></i> Complete Initiative';
+            } else {
+                launchBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Next Step';
+            }
+        }
+
+        function launchInitiative() {
+            if (!appState.currentUser) {
+                showAuth();
+                return;
+            }
+            
+            // Validate current step
+            let isValid = true;
+            const currentForm = document.querySelector(`.initiative-form > div:nth-child(${currentStep})`);
+            
+            if (currentStep === 1) {
+                const title = currentForm.querySelector('input').value;
+                if (!title.trim()) {
+                    alert('Please give your initiative a title');
+                    isValid = false;
+                }
+            } else if (currentStep === 2) {
+                const description = currentForm.querySelector('textarea').value;
+                if (!description.trim()) {
+                    alert('Please describe your initiative');
+                    isValid = false;
+                }
+            } else if (currentStep === 3) {
+                const category = currentForm.querySelector('select').value;
+                if (!category) {
+                    alert('Please select a category');
+                    isValid = false;
+                }
+            } else if (currentStep === 4) {
+                const supporters = currentForm.querySelector('input').value;
+                if (!supporters || supporters < 10) {
+                    alert('Please set a realistic supporter goal (minimum 10)');
+                    isValid = false;
+                }
+            }
+            
+            if (!isValid) return;
+            
+            // Move to next step or complete
+            if (currentStep < 4) {
+                currentStep++;
+                updateWizardSteps();
+            } else {
+                const title = document.querySelector('.initiative-form input[type="text"]').value;
+                alert(`"${title}" initiative has been launched! Start gathering support from your fellow villagers.`);
+                // Reset wizard
+                currentStep = 1;
+                updateWizardSteps();
+                document.querySelector('.initiative-form').reset();
+            }
+        }
+
+        // Show question form (would be a modal in real implementation)
+        function showQuestionForm() {
+            if (!appState.currentUser) {
+                showAuth();
+                return;
+            }
+            
+            alert('Question form would appear here in a modal');
+        }
+
+        // Media Gallery Functions
+        function verifyMedia(button, isApproved) {
+            if (!appState.currentUser) {
+                showAuth();
+                return;
+            }
+            
+            const card = button.closest('.media-card');
+            const countElement = card.querySelector('.verify-count span');
+            let currentCount = parseInt(countElement.textContent);
+            
+            // Update count
+            if (isApproved) {
+                currentCount++;
+                countElement.textContent = currentCount;
+                
+                // Add celebration for achievements
+                if (card.querySelector('.celebrate-tag')) {
+                    createConfetti();
+                    card.classList.add('celebrate-animation');
+                    setTimeout(() => {
+                        card.classList.remove('celebrate-animation');
+                    }, 500);
+                }
+                
+                // Change button to show verified
+                button.innerHTML = '<i class="fas fa-check-double"></i> Verified';
+                button.style.backgroundColor = '#f8fafc';
+                button.style.color = 'var(--success)';
+                button.style.border = '1px solid var(--success)';
+                button.disabled = true;
+            } else {
+                alert('Thank you for reporting. Our moderators will review this post.');
+            }
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = getRandomColor();
+                document.body.appendChild(confetti);
+                
+                // Remove after animation
+                setTimeout(() => {
+                    confetti.remove();
+                }, 3000);
+            }
+        }
+
+        function getRandomColor() {
+            const colors = ['#ec4899', '#3b82f6', '#10b981', '#f59e0b', '#6366f1'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        function previewMedia(input) {
+            const preview = document.getElementById('imagePreview');
+            const previewImage = document.getElementById('previewImage');
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function submitMedia(event) {
+            event.preventDefault();
+            
+            if (!appState.currentUser) {
+                showAuth();
+                return;
+            }
+            
+            const form = event.target;
+            const title = form.querySelector('input').value;
+            
+            alert(`"${title}" has been shared with the village! Others can now verify your information.`);
+            form.reset();
+            document.getElementById('imagePreview').style.display = 'none';
+        }
+
+        // Auth functions
+        function showAuthOptions() {
+            const authOptions = document.getElementById('auth-options');
+            if (authOptions.style.display === 'block') {
+                authOptions.style.display = 'none';
+            } else {
+                authOptions.style.display = 'block';
+            }
+        }
+
+        function hideAuthOptions() {
+            document.getElementById('auth-options').style.display = 'none';
+        }
+
+        function showAuthForm(type, action) {
+            hideAuthOptions();
+            document.getElementById('auth-title').textContent = 
+                `${type === 'member' ? 'Member' : 'Panchayat'} ${action === 'signin' ? 'Sign In' : 'Sign Up'}`;
+            document.getElementById('auth-modal').style.display = 'flex';
+        }
+
+        function hideAuth() {
+            document.getElementById('auth-modal').style.display = 'none';
+        }
+
+        function handleAuth() {
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+            
+            if (!email || !password) {
+                alert('Please enter both email and password');
+                return;
+            }
+            
+            // In a real app, this would authenticate with a backend
+            appState.currentUser = {
+                email: email,
+                type: document.getElementById('auth-title').textContent.includes('Member') ? 'member' : 'panchayat'
+            };
+            
+            alert(`Welcome! You are now signed in as a ${appState.currentUser.type}.`);
+            hideAuth();
+            
+            // Update UI for logged in state
+            document.querySelector('.signin-btn').style.display = 'none';
+            document.querySelector('.settings-btn').style.display = 'flex';
+        }
+
+        function logout() {
+            appState.currentUser = null;
+            alert('You have been logged out successfully.');
+            document.querySelector('.signin-btn').style.display = 'flex';
+            document.querySelector('.settings-btn').style.display = 'none';
+            hideSettingsMenu();
+        }
+
+        // Settings menu functions
+        function toggleSettingsMenu() {
+            const settingsMenu = document.getElementById('settings-menu');
+            if (settingsMenu.style.display === 'block') {
+                settingsMenu.style.display = 'none';
+            } else {
+                settingsMenu.style.display = 'block';
+                hideAuthOptions();
+            }
+        }
+
+        function hideSettingsMenu() {
+            document.getElementById('settings-menu').style.display = 'none';
+        }
+
+        function showProfile() {
+            if (!appState.currentUser) return;
+            alert(`Profile page would show information for ${appState.currentUser.email}`);
+            hideSettingsMenu();
+        }
+
+        // Language toggle
+        function toggleLanguage() {
+            const langBtn = document.querySelector('.lang-toggle span');
+            if (langBtn.textContent === 'हिंदी') {
+                langBtn.textContent = 'English';
+            } else {
+                langBtn.textContent = 'हिंदी';
+            }
+            alert('Language would be toggled between Hindi and English');
+        }
+
+        // Close menus when clicking outside
+        document.addEventListener('click', function(event) {
+            const authOptions = document.getElementById('auth-options');
+            const settingsMenu = document.getElementById('settings-menu');
+            
+            // Close auth options if clicking outside
+            if (authOptions.style.display === 'block' && 
+                !authOptions.contains(event.target) && 
+                event.target !== document.querySelector('.signin-btn')) {
+                hideAuthOptions();
+            }
+            
+            // Close settings menu if clicking outside
+            if (settingsMenu.style.display === 'block' && 
+                !settingsMenu.contains(event.target) && 
+                event.target !== document.querySelector('.settings-btn')) {
+                hideSettingsMenu();
+            }
+        });
+        
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', () => {
+            initMap();
+            updateWizardSteps();
+            document.getElementById('home').style.display = 'block';
+            
+            // Hide settings button initially (shown after login)
+            document.querySelector('.settings-btn').style.display = 'none';
+        });
+         // Add scroll detection for logout button
+         window.addEventListener('scroll', function() {
+            const scrollPosition = window.scrollY;
+            const windowHeight = window.innerHeight;
+            const documentHeight = document.body.scrollHeight;
+            const buffer = 100; // pixels buffer
+            
+            // Check if scrolled to bottom (with buffer)
+            if (scrollPosition + windowHeight >= documentHeight - buffer) {
+                document.body.classList.add('scrolled-to-bottom');
+            } else {
+                document.body.classList.remove('scrolled-to-bottom');
+            }
+        });
+
+        // Initialize to check if already at bottom on load
+        window.dispatchEvent(new Event('scroll'));
+
+        // Add new styles for the issues and panchayat sections
+        const style = document.createElement('style');
+        style.textContent = `
+            /* Issues Section Styles */
+            .issue-tracker {
+                display: flex;
+                flex-direction: column;
+                gap: 1.5rem;
+                margin-top: 1.5rem;
+            }
+            
+            .issue-card {
+                background: white;
+                border-radius: 8px;
+                padding: 1.2rem;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            }
+            
+            .issue-card.urgent {
+                border-left: 4px solid var(--accent);
+            }
+            
+            .issue-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 0.8rem;
+            }
+            
+            .issue-header h3 {
+                font-size: 1.1rem;
+                color: var(--dark);
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            
+            .status {
+                padding: 0.3rem 0.8rem;
+                border-radius: 4px;
+                font-size: 0.8rem;
+                font-weight: bold;
+            }
+            
+            .status.in-progress {
+                background-color: var(--warning);
+                color: white;
+            }
+            
+            .status.resolved {
+                background-color: var(--success);
+                color: white;
+            }
+            
+            .status.pending {
+                background-color: #e2e8f0;
+                color: var(--dark);
+            }
+            
+            .issue-content p {
+                margin-bottom: 0.5rem;
+                font-size: 0.9rem;
+            }
+            
+            .progress-update {
+                background-color: #f8fafc;
+                padding: 0.8rem;
+                border-radius: 6px;
+                margin: 1rem 0;
+            }
+            
+            .progress-update h4 {
+                font-size: 0.9rem;
+                margin-bottom: 0.5rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            
+            .progress-update small {
+                font-size: 0.7rem;
+                color: #64748b;
+            }
+            
+            .issue-actions {
+                display: flex;
+                gap: 0.8rem;
+                margin-top: 1rem;
+            }
+            
+            .issue-actions button {
+                flex: 1;
+                padding: 0.6rem;
+                font-size: 0.9rem;
+            }
+            
+            .remind-btn {
+                background-color: #f8fafc;
+                color: var(--warning);
+                border: 1px solid var(--warning);
+            }
+            
+            .add-issue-form {
+                margin-top: 2rem;
+                background: white;
+                padding: 1.2rem;
+                border-radius: 8px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            }
+            
+            /* Panchayat Section Styles */
+            .panchayat-members {
+                margin-bottom: 2rem;
+            }
+            
+            .members-grid {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                margin-top: 1.5rem;
+            }
+            
+            .member-card {
+                background: white;
+                border-radius: 8px;
+                padding: 1.2rem;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+                text-align: center;
+            }
+            
+            .member-card img {
+                width: 80px;
+                height: 80px;
+                border-radius: 50%;
+                object-fit: cover;
+                border: 3px solid var(--primary);
+                margin-bottom: 0.8rem;
+            }
+            
+            .member-card h4 {
+                color: var(--dark);
+                margin-bottom: 0.3rem;
+            }
+            
+            .member-card p {
+                font-size: 0.9rem;
+                margin-bottom: 0.8rem;
+            }
+            
+            .member-works {
+                text-align: left;
+                margin: 1rem 0;
+                background: #f8fafc;
+                padding: 0.8rem;
+                border-radius: 6px;
+            }
+            
+            .member-works h5 {
+                font-size: 0.9rem;
+                margin-bottom: 0.5rem;
+                color: var(--dark);
+            }
+            
+            .member-works ul {
+                padding-left: 1.2rem;
+                font-size: 0.8rem;
+                color: #475569;
+            }
+            
+            .member-works li {
+                margin-bottom: 0.3rem;
+            }
+            
+            .panchayat-decisions {
+                margin-bottom: 2rem;
+            }
+            
+            .decision-list {
+                display: flex;
+                flex-direction: column;
+                gap: 1.5rem;
+                margin-top: 1.5rem;
+            }
+            
+            .decision-card {
+                background: white;
+                border-radius: 8px;
+                padding: 1.2rem;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            }
+            
+            .decision-card h4 {
+                color: var(--primary);
+                margin-bottom: 0.8rem;
+                font-size: 1.1rem;
+            }
+            
+            .decision-card p {
+                font-size: 0.9rem;
+                margin-bottom: 0.5rem;
+            }
+            
+            .upcoming-meetings {
+                margin-bottom: 1rem;
+            }
+            
+            .meeting-card {
+                background: white;
+                border-radius: 8px;
+                padding: 1.2rem;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+                margin-top: 1.5rem;
+            }
+            
+            .meeting-card h4 {
+                color: var(--dark);
+                margin-bottom: 0.8rem;
+            }
+            
+            .meeting-card p {
+                font-size: 0.9rem;
+                margin-bottom: 0.5rem;
+            }
+            
+            .attend-btn {
+                background-color: var(--primary);
+                color: white;
+                width: 100%;
+                padding: 0.7rem;
+                margin-top: 1rem;
+            }
+            
+            @media (min-width: 768px) {
+                .members-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+                
+                .issue-actions button {
+                    flex: none;
+                    padding: 0.6rem 1rem;
+                }
+            }
+            
+            @media (min-width: 1024px) {
+                .members-grid {
+                    grid-template-columns: repeat(3, 1fr);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
